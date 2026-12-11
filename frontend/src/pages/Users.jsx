@@ -1,19 +1,16 @@
 
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../api";
 
 const Users = () => {
   const [users, setUsers] = useState([]);
 
   useEffect(() => {
-    axios.get("http://localhost:3000/api/tasks")
+    api.get("/api/tasks")
       .then(res => {
         const tasks = res.data;
-
         const userList = tasks.map(task => task.owner);
-
         const uniqueUsers = [...new Set(userList)];
-
         setUsers(uniqueUsers);
       })
       .catch(err => console.log(err));

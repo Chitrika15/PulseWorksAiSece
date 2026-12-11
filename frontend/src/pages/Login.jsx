@@ -1,11 +1,7 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
-
-const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000")
-  .replace(/\/$/, "");
-const API = `${API_BASE_URL}/api/auth`;
+import api from "../api";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -31,8 +27,7 @@ const handleSubmit = async (e) => {
     let response;
 
     if (isRegister) {
-      // Register new user
-      response = await axios.post(`${API}/signup`, {
+      response = await api.post("/api/auth/signup", {
         name,
         email,
         password
@@ -40,7 +35,6 @@ const handleSubmit = async (e) => {
 
       setMessage("Account created successfully. Please login.");
 
-      // Do not save token or navigate to tasks
       setMode("login");
       setName("");
       setEmail("");
@@ -48,8 +42,7 @@ const handleSubmit = async (e) => {
 
       return;
     } else {
-      // Login existing user
-      response = await axios.post(`${API}/login`, {
+      response = await api.post("/api/auth/login", {
         email,
         password
       });

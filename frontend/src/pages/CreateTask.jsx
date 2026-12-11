@@ -1,8 +1,7 @@
 import { useState } from "react";
-import axios from "axios";
 import { Link, useNavigate } from "react-router-dom";
+import api from "../api";
 
-const API = "http://localhost:3000/api/tasks";
 const initialForm = { title: "", description: "", owner: "", status: "pending", priority: "medium", dueDate: "" };
 
 export default function CreateTask() {
@@ -17,8 +16,7 @@ export default function CreateTask() {
     setError("");
     setSaving(true);
     try {
-      // Send only fields supported by the current MongoDB Task model.
-      await axios.post(API, { title: form.title, description: form.description, owner: form.owner, status: form.status });
+      await api.post("/api/tasks", { title: form.title, description: form.description, owner: form.owner, status: form.status });
       navigate("/tasks");
     } catch (err) {
       setError(err.response?.data?.message || "Could not save the task. Check that your backend is running.");

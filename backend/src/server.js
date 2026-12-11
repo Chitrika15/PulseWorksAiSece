@@ -14,25 +14,46 @@ import requireAuth from "../middleware/auth.js";
 import limiter from "./middleware/rate-limit.js";
 import { setupSocketHandlers } from "./socket/socketHandler.js";
 import logger from "./config/logger.js";
-import workspaceHandler from "./socket/workspaceHandler.js";
 
 
 const app = express();
 const httpServer = createServer(app);
-const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173,http://127.0.0.1:5173")
+const allowedOrigins = (
+    process.env.FRONTEND_URL ||
+    "http://localhost:5173,http://127.0.0.1:5173"
+)
     .split(",")
     .map((origin) => origin.trim().replace(/\/$/, ""))
     .filter(Boolean);
 
+const corsOptions = {
+    origin: (origin, callback) => {
+        // Allow requests with no origin (mobile apps, curl, Postman)
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error(`CORS: origin '${origin}' not allowed`));
+        }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+};
+
 const io = new Server(httpServer, {
-    cors: { origin: allowedOrigins, methods: ["GET", "POST"] }
+    cors: {
+        origin: allowedOrigins,
+        methods: ["GET", "POST"],
+        credentials: true,
+    }
 });
 
 app.set("io", io);
 
 app.use(morgan("dev"));
 app.use(express.json());
-app.use(cors({ origin: allowedOrigins }));
+app.use(cors(corsOptions));
+app.options(/.*/, cors());
 app.use(limiter);
 
 app.get("/api/health", (req, res) => {
